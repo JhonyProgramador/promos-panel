@@ -120,7 +120,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -485,7 +485,6 @@
       <button class="tab active" data-tab="curso" onclick="setTab('curso')">En curso</button>
       <button class="tab" data-tab="nuevas" onclick="setTab('nuevas')">Nuevas</button>
       <button class="tab" data-tab="cumplidas" onclick="setTab('cumplidas')">Cumplidas</button>
-      <button class="tab" data-tab="consumos" onclick="setTab('consumos')">Consumos</button>
     </div>
 
     <div id="content">
@@ -686,17 +685,45 @@
       container.innerHTML = lista.map(p => renderCard(p)).join('');
     }
 
+    function cleanCardLabel(tarjeta, banco) {
+      let t = String(tarjeta || '').trim();
+      if (!t) return 'Tarjeta de Crédito';
+      const tokens = [banco, 'BCP', 'BBVA', 'Banco Ripley', 'Ripley', 'Santander Consumer', 'Santander', 'Interbank', 'Scotiabank', 'Cencosud', 'Falabella'];
+      tokens.forEach(tok => {
+        if (!tok) return;
+        const r = new RegExp('\\b' + String(tok).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+        t = t.replace(r, ' ');
+      });
+      t = t.replace(/\s+\b(y|de|del|la|el|con|para)\s*$/i, '').replace(/\s+/g, ' ').trim();
+      return (!t || /^tarjeta(\s+de)?$/i.test(t)) ? 'Tarjeta de Crédito' : t;
+    }
+
     function renderCard(p) {
       const tieneMeta = p.Meta_Monto > 0;
       const pct = Math.max(0, Math.min(100, p.Pct || 0));
       const esCumplida = p.Estado === 'Meta Cumplida';
+      const cardSub = cleanCardLabel(p.Tarjeta, p.Banco);
 
       let progBlock = '';
-      if (tieneMeta) {
+      if (esCumplida) {
+        if (tieneMeta) {
+          progBlock = `
+            <div class="prog-wrap">
+              <div class="prog-track">
+                <div class="prog-fill done" style="width:100%"></div>
+              </div>
+              <div class="prog-nums">
+                <span class="left">Meta: ${fmtSoles(p.Meta_Monto)}</span>
+                <span class="right"><strong style="color:var(--green)">Completada ✓</strong></span>
+              </div>
+            </div>
+          `;
+        }
+      } else if (tieneMeta) {
         progBlock = `
           <div class="prog-wrap">
             <div class="prog-track">
-              <div class="prog-fill ${pct >= 100 || esCumplida ? 'done' : ''}" style="width:${pct}%"></div>
+              <div class="prog-fill ${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></div>
             </div>
             <div class="prog-nums">
               <span class="left">${fmtSoles(p.Total_Avance)} <span style="color:var(--muted);font-weight:400">/ ${fmtSoles(p.Meta_Monto)}</span></span>
@@ -714,14 +741,14 @@
       }
 
       const chips = [];
-      if (p.Fecha_Fin_Corta) chips.push(`<span class="chip">Vence ${esc(p.Fecha_Fin_Corta)}</span>`);
-      if (p.Consumo_Minimo > 0) chips.push(`<span class="chip">Mín. ${fmtSoles(p.Consumo_Minimo)}/compra</span>`);
-      if (p.Requiere_Inscripcion === 'SI') {
+      if (p.Fecha_Fin_Corta) chips.push(`<span class="chip">${esCumplida ? 'Vigencia hasta ' : 'Vence '}${esc(p.Fecha_Fin_Corta)}</span>`);
+      if (p.Consumo_Minimo > 0 && !esCumplida) chips.push(`<span class="chip">Mín. ${fmtSoles(p.Consumo_Minimo)}/compra</span>`);
+      if (p.Requiere_Inscripcion === 'SI' && !esCumplida) {
         chips.push(p.Inscrito === 'SI'
           ? '<span class="chip">Inscrito ✓</span>'
           : '<span class="chip warn">Inscripción pendiente</span>');
       }
-      if (p.Condiciones_Clave && p.Condiciones_Clave.indexOf('GEMINI_API_KEY') === -1) {
+      if (!esCumplida && p.Condiciones_Clave && p.Condiciones_Clave.indexOf('GEMINI_API_KEY') === -1) {
         chips.push(`<span class="chip">${esc(p.Condiciones_Clave)}</span>`);
       }
 
@@ -752,7 +779,7 @@
             ${logoHtml(p.Logo, p.Banco, false)}
             <div class="card-head">
               <div class="bank-name">${esc(p.Banco)}</div>
-              <div class="card-sub">${esc(p.Tarjeta)} · ${esc(p.ID)}</div>
+              <div class="card-sub">${esc(cardSub)}</div>
             </div>
             ${diasPill(p)}
           </div>
