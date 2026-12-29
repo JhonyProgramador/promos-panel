@@ -194,7 +194,7 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .pill-ok { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
+    .pill-ok { background: rgba(52, 211, 153, 0.16); color: #34d399; }
     .pill-warn { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
     .pill-urgent { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
     .pill-info { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
@@ -755,22 +755,22 @@
 
       let progBlock = '';
       if (esCumplida) {
-        if (tieneMeta) {
-          const metaTxt = esCantidad
+        const metaTxt = tieneMeta
+          ? (esCantidad
             ? `Meta: ${p.Meta_Monto} compras` + (p.Consumo_Minimo > 0 ? ` desde ${fmtSoles(p.Consumo_Minimo)}` : '')
-            : `Meta: ${fmtSoles(p.Meta_Monto)}`;
-          progBlock = `
-            <div class="prog-wrap">
-              <div class="prog-track">
-                <div class="prog-fill done" style="width:100%"></div>
-              </div>
-              <div class="prog-nums">
-                <span class="left">${metaTxt}</span>
-                <span class="right"><strong>Completada ✓</strong></span>
-              </div>
+            : `Meta: ${fmtSoles(p.Meta_Monto)}`)
+          : 'Meta cumplida';
+        progBlock = `
+          <div class="prog-wrap">
+            <div class="prog-track">
+              <div class="prog-fill done" style="width:100%"></div>
             </div>
-          `;
-        }
+            <div class="prog-nums">
+              <span class="left">${metaTxt}</span>
+              <span class="right"><strong>Completada ✓</strong></span>
+            </div>
+          </div>
+        `;
       } else if (tieneMeta) {
         const leftTxt = esCantidad
           ? `${p.Total_Avance} / ${p.Meta_Monto} compras`
