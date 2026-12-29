@@ -114,13 +114,11 @@
       margin-top: 3px;
       color: #ffffff;
     }
-    .kpi .val.green { color: var(--green); }
-    .kpi .val.accent { color: var(--accent); }
 
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -196,39 +194,44 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .pill-ok { background: rgba(52, 211, 153, 0.14); color: var(--green); }
-    .pill-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
-    .pill-urgent { background: rgba(251, 113, 133, 0.16); color: var(--red); }
-    .pill-info { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .pill-ok { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
+    .pill-warn { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
+    .pill-urgent { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .pill-info { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
 
     .promo-title {
-      margin: 11px 0 6px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #e2e8f0;
+      margin: 8px 0 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
     }
     .prize-line {
+      font-size: 15px;
+      color: #ffffff;
+      font-weight: 700;
+      margin: 11px 0 4px;
+    }
+    .howto-line {
       font-size: 12px;
-      color: var(--green);
-      font-weight: 600;
-      margin-bottom: 10px;
+      color: #cbd5e1;
+      margin: 2px 0 8px;
     }
 
-    /* Progress bar */
+    /* Progress bar: blanco cargando, verde al completar */
     .prog-wrap { margin: 8px 0 6px; }
     .prog-track {
       height: 9px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
     .prog-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: #ffffff;
       transition: width 0.35s ease;
     }
-    .prog-fill.done { background: linear-gradient(90deg, #10b981, #34d399); }
+    .prog-fill.done { background: #34d399; }
     .prog-nums {
       display: flex;
       justify-content: space-between;
@@ -237,8 +240,8 @@
       font-size: 12px;
     }
     .prog-nums .left { color: #ffffff; font-weight: 600; }
-    .prog-nums .right { color: var(--muted); }
-    .prog-nums .right strong { color: var(--accent); }
+    .prog-nums .right { color: #cbd5e1; }
+    .prog-nums .right strong { color: #ffffff; }
 
     .alert-box {
       margin: 8px 0;
@@ -262,13 +265,38 @@
     }
     .chip {
       font-size: 11px;
-      color: var(--muted);
+      color: #e2e8f0;
       background: var(--surface-2);
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
-    .chip.warn { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
-    .chip.pay { color: var(--green); background: rgba(52, 211, 153, 0.12); }
+    .chip.warn { color: #ffffff; background: rgba(255, 255, 255, 0.11); }
+    .chip.pay { color: #ffffff; background: var(--surface-2); }
+    .dates-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .date-box {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .date-box .dlbl {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .date-box .dval {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
 
     /* Actions */
     .actions {
@@ -301,9 +329,9 @@
       color: #ffffff;
     }
     .btn-green {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(52, 211, 153, 0.35);
-      color: var(--green);
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
     }
     .btn-danger {
       flex: 0 0 auto;
@@ -470,21 +498,20 @@
     <div class="kpis">
       <div class="kpi">
         <div class="lbl">En curso</div>
-        <div class="val accent" id="kpiActivas">-</div>
+        <div class="val" id="kpiActivas">-</div>
       </div>
       <div class="kpi">
         <div class="lbl">Cumplidas</div>
-        <div class="val green" id="kpiCumplidas">-</div>
+        <div class="val" id="kpiCumplidas">-</div>
       </div>
       <div class="kpi">
-        <div class="lbl">Por gastar</div>
+        <div class="lbl">Pendiente</div>
         <div class="val" id="kpiFalta">-</div>
       </div>
     </div>
 
     <div class="tabs">
       <button class="tab active" data-tab="curso" onclick="setTab('curso')">En curso</button>
-      <button class="tab" data-tab="nuevas" onclick="setTab('nuevas')">Nuevas</button>
       <button class="tab" data-tab="cumplidas" onclick="setTab('cumplidas')">Cumplidas</button>
     </div>
 
@@ -631,15 +658,23 @@
     function render() {
       if (!STATE) return;
       const promos = STATE.promos || [];
-      const enCurso = promos.filter(p => p.Estado === 'En Curso').sort((a, b) => (a.Dias_Restantes ?? 999) - (b.Dias_Restantes ?? 999));
-      const nuevas = promos.filter(p => p.Estado === 'Nueva').sort((a, b) => (a.Dias_Restantes ?? 999) - (b.Dias_Restantes ?? 999));
+      const enCurso = promos
+        .filter(p => p.Estado === 'En Curso' || p.Estado === 'Nueva')
+        .sort((a, b) => (a.Dias_Restantes ?? 999) - (b.Dias_Restantes ?? 999));
       const cumplidas = promos.filter(p => p.Estado === 'Meta Cumplida');
 
-      const faltaTotal = enCurso.reduce((acc, p) => acc + (p.Meta_Monto > 0 ? p.Falta : 0), 0);
+      const faltaSoles = enCurso.reduce((acc, p) => acc + (p.Meta_Tipo !== 'CANTIDAD' && p.Meta_Monto > 0 ? p.Falta : 0), 0);
+      const faltaCompras = enCurso.reduce((acc, p) => acc + (p.Meta_Tipo === 'CANTIDAD' && p.Meta_Monto > 0 ? p.Falta : 0), 0);
 
       document.getElementById('kpiActivas').textContent = enCurso.length;
       document.getElementById('kpiCumplidas').textContent = cumplidas.length;
-      document.getElementById('kpiFalta').textContent = fmtSolesShort(faltaTotal);
+      if (faltaSoles > 0) {
+        document.getElementById('kpiFalta').textContent = fmtSolesShort(faltaSoles);
+      } else if (faltaCompras > 0) {
+        document.getElementById('kpiFalta').textContent = faltaCompras + (faltaCompras === 1 ? ' compra' : ' compras');
+      } else {
+        document.getElementById('kpiFalta').textContent = 'S/ 0';
+      }
 
       if (STATE.sheetUrl) {
         const sl = document.getElementById('sheetLink');
@@ -648,35 +683,10 @@
       }
 
       const container = document.getElementById('content');
-
-      if (CURRENT_TAB === 'consumos') {
-        const txs = STATE.consumos || [];
-        if (!txs.length) {
-          container.innerHTML = '<div class="empty">Aún no hay consumos bancarios registrados.</div>';
-          return;
-        }
-        container.innerHTML = txs.map(t => `
-          <div class="tx-item">
-            ${logoHtml(t.Logo, t.Banco, true)}
-            <div class="tx-info">
-              <div class="tx-merch">${esc(t.Comercio)}</div>
-              <div class="tx-meta">${esc(t.Banco)} · ${esc(t.Tipo_Tarjeta)} · ${esc(t.Fecha_Corta)}</div>
-            </div>
-            <div class="tx-amt">${fmtSoles(t.Monto_PEN)}</div>
-          </div>
-        `).join('');
-        return;
-      }
-
-      let lista = enCurso;
-      let vacio = 'No tienes promos en curso ahora mismo.';
-      if (CURRENT_TAB === 'nuevas') {
-        lista = nuevas;
-        vacio = 'No hay promos nuevas pendientes de revisar.';
-      } else if (CURRENT_TAB === 'cumplidas') {
-        lista = cumplidas;
-        vacio = 'Aún no hay metas cumplidas registradas.';
-      }
+      const lista = CURRENT_TAB === 'cumplidas' ? cumplidas : enCurso;
+      const vacio = CURRENT_TAB === 'cumplidas'
+        ? 'Aún no hay metas cumplidas registradas.'
+        : 'No tienes promos en curso ahora mismo.';
 
       if (!lista.length) {
         container.innerHTML = `<div class="empty">${vacio}</div>`;
@@ -727,35 +737,57 @@
 
     function renderCard(p) {
       const tieneMeta = p.Meta_Monto > 0;
+      const esCantidad = String(p.Meta_Tipo || '').toUpperCase() === 'CANTIDAD';
       const pct = Math.max(0, Math.min(100, p.Pct || 0));
       const esCumplida = p.Estado === 'Meta Cumplida';
       const cardSub = cleanCardLabel(p.Tarjeta, p.Banco);
       const reward = cleanRewardText(p);
 
+      // Explicacion clara de que debes hacer (ej. Santander: "Haz 3 compras desde S/ 299 (S/ 50 c/u)")
+      let howToText = '';
+      if (!esCumplida) {
+        if (p.Condiciones_Clave && p.Condiciones_Clave.indexOf('GEMINI_API_KEY') === -1) {
+          howToText = p.Condiciones_Clave;
+        } else if (esCantidad && tieneMeta) {
+          howToText = `Haz ${p.Meta_Monto} compras` + (p.Consumo_Minimo > 0 ? ` desde ${fmtSoles(p.Consumo_Minimo)}` : '');
+        }
+      }
+
       let progBlock = '';
       if (esCumplida) {
         if (tieneMeta) {
+          const metaTxt = esCantidad
+            ? `Meta: ${p.Meta_Monto} compras` + (p.Consumo_Minimo > 0 ? ` desde ${fmtSoles(p.Consumo_Minimo)}` : '')
+            : `Meta: ${fmtSoles(p.Meta_Monto)}`;
           progBlock = `
             <div class="prog-wrap">
               <div class="prog-track">
                 <div class="prog-fill done" style="width:100%"></div>
               </div>
               <div class="prog-nums">
-                <span class="left">Meta: ${fmtSoles(p.Meta_Monto)}</span>
-                <span class="right"><strong style="color:var(--green)">Completada ✓</strong></span>
+                <span class="left">${metaTxt}</span>
+                <span class="right"><strong>Completada ✓</strong></span>
               </div>
             </div>
           `;
         }
       } else if (tieneMeta) {
+        const leftTxt = esCantidad
+          ? `${p.Total_Avance} / ${p.Meta_Monto} compras`
+          : `${fmtSoles(p.Total_Avance)} <span style="color:var(--muted);font-weight:400">/ ${fmtSoles(p.Meta_Monto)}</span>`;
+        const rightTxt = pct >= 100
+          ? '<strong>¡Meta alcanzada!</strong>'
+          : (esCantidad
+            ? `Faltan <strong>${p.Falta} ${p.Falta === 1 ? 'compra' : 'compras'}</strong>`
+            : `Faltan <strong>${fmtSoles(p.Falta)}</strong>`);
         progBlock = `
           <div class="prog-wrap">
             <div class="prog-track">
               <div class="prog-fill ${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></div>
             </div>
             <div class="prog-nums">
-              <span class="left">${fmtSoles(p.Total_Avance)} <span style="color:var(--muted);font-weight:400">/ ${fmtSoles(p.Meta_Monto)}</span></span>
-              <span class="right">${pct >= 100 ? '<strong>¡Meta alcanzada!</strong>' : `Faltan <strong>${fmtSoles(p.Falta)}</strong>`}</span>
+              <span class="left">${leftTxt}</span>
+              <span class="right">${rightTxt}</span>
             </div>
           </div>
         `;
@@ -768,24 +800,30 @@
         `;
       }
 
+      // 2 recuadros limpios: Vigencia (fecha maxima) + Abono estimado
+      const vigVal = p.Fecha_Fin_Corta || 'Por confirmar';
+      const abonoVal = p.Fecha_Abono_Corta || 'Ver T&C';
+      const datesHtml = `
+        <div class="dates-row">
+          <div class="date-box">
+            <div class="dlbl">Vigencia hasta</div>
+            <div class="dval">${esc(vigVal)}</div>
+          </div>
+          <div class="date-box">
+            <div class="dlbl">Abono estimado</div>
+            <div class="dval">${esc(abonoVal)}</div>
+          </div>
+        </div>
+      `;
+
       const chips = [];
-      if (p.Fecha_Fin_Corta) {
-        const vig = (p.Fecha_Inicio_Corta && p.Fecha_Inicio_Corta !== p.Fecha_Fin_Corta)
-          ? `Vigencia: ${p.Fecha_Inicio_Corta} – ${p.Fecha_Fin_Corta}`
-          : `Vigencia: hasta ${p.Fecha_Fin_Corta}`;
-        chips.push(`<span class="chip">${esc(vig)}</span>`);
+      if (p.Consumo_Minimo > 0 && !esCumplida && !esCantidad) {
+        chips.push(`<span class="chip">Mín. ${fmtSoles(p.Consumo_Minimo)}/compra</span>`);
       }
-      if (p.Fecha_Abono_Corta) {
-        chips.push(`<span class="chip pay">Abono máx.: ${esc(p.Fecha_Abono_Corta)}</span>`);
-      }
-      if (p.Consumo_Minimo > 0 && !esCumplida) chips.push(`<span class="chip">Mín. ${fmtSoles(p.Consumo_Minimo)}/compra</span>`);
       if (p.Requiere_Inscripcion === 'SI' && !esCumplida) {
         chips.push(p.Inscrito === 'SI'
           ? '<span class="chip">Inscrito ✓</span>'
           : '<span class="chip warn">Inscripción pendiente</span>');
-      }
-      if (!esCumplida && p.Condiciones_Clave && p.Condiciones_Clave.indexOf('GEMINI_API_KEY') === -1) {
-        chips.push(`<span class="chip">${esc(p.Condiciones_Clave)}</span>`);
       }
 
       const btns = [];
@@ -793,10 +831,7 @@
         btns.push(`<button class="btn btn-primary" onclick="doAction('${esc(p.ID)}','curso')">Seguir promo</button>`);
       }
       if (p.Estado === 'En Curso') {
-        btns.push(`<button class="btn" onclick="openModal('sumar','${esc(p.ID)}','${esc(p.Banco)}')">+ Gasto</button>`);
-        if (tieneMeta) {
-          btns.push(`<button class="btn" onclick="openModal('fijar_meta','${esc(p.ID)}','${esc(p.Banco)}')">Meta</button>`);
-        }
+        btns.push(`<button class="btn" onclick="openModal('sumar','${esc(p.ID)}','${esc(p.Banco)}')">${esCantidad ? '+ Compra' : '+ Gasto'}</button>`);
         if (p.Requiere_Inscripcion === 'SI' && p.Inscrito !== 'SI') {
           btns.push(`<button class="btn btn-primary" onclick="doAction('${esc(p.ID)}','insc')">Ya me inscribí</button>`);
         }
@@ -819,9 +854,10 @@
             </div>
             ${diasPill(p)}
           </div>
-          <div class="prize-line" style="margin-top:11px;font-size:14px;">🎁 ${esc(reward.main)}</div>
-          ${reward.extra ? `<div class="promo-title" style="margin-top:2px;font-weight:500;color:var(--muted);font-size:12px;">${esc(reward.extra)}</div>` : ''}
+          <div class="prize-line">🎁 ${esc(reward.main)}</div>
+          ${howToText ? `<div class="howto-line">${esc(howToText)}</div>` : ''}
           ${progBlock}
+          ${datesHtml}
           ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
           ${btns.length ? `<div class="actions">${btns.join('')}</div>` : ''}
         </div>
