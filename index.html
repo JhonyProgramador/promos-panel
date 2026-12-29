@@ -91,7 +91,7 @@
     /* KPI Row */
     .kpis {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -490,7 +490,6 @@
         </div>
       </div>
       <div class="icon-actions">
-        <button class="icon-btn" id="btnAI" title="Leer imágenes con Gemini IA" onclick="runAI()">🤖</button>
         <button class="icon-btn" id="btnSync" title="Actualizar desde Gmail" onclick="runSync()">🔄</button>
       </div>
     </div>
@@ -503,10 +502,6 @@
       <div class="kpi">
         <div class="lbl">Cumplidas</div>
         <div class="val" id="kpiCumplidas">-</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">Pendiente</div>
-        <div class="val" id="kpiFalta">-</div>
       </div>
     </div>
 
@@ -663,18 +658,8 @@
         .sort((a, b) => (a.Dias_Restantes ?? 999) - (b.Dias_Restantes ?? 999));
       const cumplidas = promos.filter(p => p.Estado === 'Meta Cumplida');
 
-      const faltaSoles = enCurso.reduce((acc, p) => acc + (p.Meta_Tipo !== 'CANTIDAD' && p.Meta_Monto > 0 ? p.Falta : 0), 0);
-      const faltaCompras = enCurso.reduce((acc, p) => acc + (p.Meta_Tipo === 'CANTIDAD' && p.Meta_Monto > 0 ? p.Falta : 0), 0);
-
       document.getElementById('kpiActivas').textContent = enCurso.length;
       document.getElementById('kpiCumplidas').textContent = cumplidas.length;
-      if (faltaSoles > 0) {
-        document.getElementById('kpiFalta').textContent = fmtSolesShort(faltaSoles);
-      } else if (faltaCompras > 0) {
-        document.getElementById('kpiFalta').textContent = faltaCompras + (faltaCompras === 1 ? ' compra' : ' compras');
-      } else {
-        document.getElementById('kpiFalta').textContent = 'S/ 0';
-      }
 
       if (STATE.sheetUrl) {
         const sl = document.getElementById('sheetLink');
@@ -759,7 +744,7 @@
           ? (esCantidad
             ? `Meta: ${p.Meta_Monto} compras` + (p.Consumo_Minimo > 0 ? ` desde ${fmtSoles(p.Consumo_Minimo)}` : '')
             : `Meta: ${fmtSoles(p.Meta_Monto)}`)
-          : 'Meta cumplida';
+          : 'Meta alcanzada';
         progBlock = `
           <div class="prog-wrap">
             <div class="prog-track">
@@ -767,7 +752,6 @@
             </div>
             <div class="prog-nums">
               <span class="left">${metaTxt}</span>
-              <span class="right"><strong>Completada ✓</strong></span>
             </div>
           </div>
         `;
@@ -795,7 +779,6 @@
         progBlock = `
           <div class="alert-box">
             <span>⚠️ Meta pendiente · Consumos: <b>${fmtSoles(p.Total_Avance)}</b></span>
-            <button class="btn" style="flex:0 0 auto;min-width:auto;padding:5px 9px;" onclick="openModal('fijar_meta','${esc(p.ID)}','${esc(p.Banco)}')">Fijar meta</button>
           </div>
         `;
       }
@@ -827,21 +810,8 @@
       }
 
       const btns = [];
-      if (p.Estado === 'Nueva') {
-        btns.push(`<button class="btn btn-primary" onclick="doAction('${esc(p.ID)}','curso')">Seguir promo</button>`);
-      }
-      if (p.Estado === 'En Curso') {
-        btns.push(`<button class="btn" onclick="openModal('sumar','${esc(p.ID)}','${esc(p.Banco)}')">${esCantidad ? '+ Compra' : '+ Gasto'}</button>`);
-        if (p.Requiere_Inscripcion === 'SI' && p.Inscrito !== 'SI') {
-          btns.push(`<button class="btn btn-primary" onclick="doAction('${esc(p.ID)}','insc')">Ya me inscribí</button>`);
-        }
-        btns.push(`<button class="btn btn-green" onclick="doAction('${esc(p.ID)}','meta_cumplida')">Cumplida ✓</button>`);
-      }
       if (p.Link_Inscripcion && /^https?:\/\//i.test(p.Link_Inscripcion) && p.Inscrito !== 'SI' && !esCumplida) {
         btns.push(`<a class="btn" href="${esc(p.Link_Inscripcion)}" target="_blank">Inscribirme ↗</a>`);
-      }
-      if (!esCumplida) {
-        btns.push(`<button class="btn btn-danger" title="Descartar" onclick="doAction('${esc(p.ID)}','descartar')">✕</button>`);
       }
 
       return `
