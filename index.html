@@ -268,6 +268,7 @@
       border-radius: 8px;
     }
     .chip.warn { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
+    .chip.pay { color: var(--green); background: rgba(52, 211, 153, 0.12); }
 
     /* Actions */
     .actions {
@@ -698,11 +699,38 @@
       return (!t || /^tarjeta(\s+de)?$/i.test(t)) ? 'Tarjeta de Crédito' : t;
     }
 
+    function cleanRewardText(p) {
+      const premio = String(p.Premio || '').trim();
+      let titulo = String(p.Titulo || '')
+        .replace(/[¡!]/g, '')
+        .replace(/\bcon\s+tu\s+tarjeta\s+de\s+cr[eé]dito(?:\s+[a-zA-Z]+)?/gi, '')
+        .replace(/\bcon\s+tarjeta(?:\s+[a-zA-Z]+)?/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!premio) {
+        return { main: titulo || 'Promoción bancaria', extra: '' };
+      }
+
+      // Evita repetir palabras cuando el titulo dice casi lo mismo que el premio
+      const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ');
+      const pWords = new Set(norm(premio).split(/\s+/).filter(w => w.length > 2));
+      const tWords = norm(titulo).split(/\s+/).filter(w => w.length > 2);
+      const overlap = tWords.filter(w => pWords.has(w)).length;
+      const isRedundant = !titulo || tWords.length === 0 || (overlap / tWords.length) >= 0.4 || /devoluci|devolvemos|cashback/i.test(titulo);
+
+      return {
+        main: premio,
+        extra: isRedundant ? '' : titulo
+      };
+    }
+
     function renderCard(p) {
       const tieneMeta = p.Meta_Monto > 0;
       const pct = Math.max(0, Math.min(100, p.Pct || 0));
       const esCumplida = p.Estado === 'Meta Cumplida';
       const cardSub = cleanCardLabel(p.Tarjeta, p.Banco);
+      const reward = cleanRewardText(p);
 
       let progBlock = '';
       if (esCumplida) {
@@ -741,7 +769,15 @@
       }
 
       const chips = [];
-      if (p.Fecha_Fin_Corta) chips.push(`<span class="chip">${esCumplida ? 'Vigencia hasta ' : 'Vence '}${esc(p.Fecha_Fin_Corta)}</span>`);
+      if (p.Fecha_Fin_Corta) {
+        const vig = (p.Fecha_Inicio_Corta && p.Fecha_Inicio_Corta !== p.Fecha_Fin_Corta)
+          ? `Vigencia: ${p.Fecha_Inicio_Corta} – ${p.Fecha_Fin_Corta}`
+          : `Vigencia: hasta ${p.Fecha_Fin_Corta}`;
+        chips.push(`<span class="chip">${esc(vig)}</span>`);
+      }
+      if (p.Fecha_Abono_Corta) {
+        chips.push(`<span class="chip pay">Abono máx.: ${esc(p.Fecha_Abono_Corta)}</span>`);
+      }
       if (p.Consumo_Minimo > 0 && !esCumplida) chips.push(`<span class="chip">Mín. ${fmtSoles(p.Consumo_Minimo)}/compra</span>`);
       if (p.Requiere_Inscripcion === 'SI' && !esCumplida) {
         chips.push(p.Inscrito === 'SI'
@@ -783,8 +819,8 @@
             </div>
             ${diasPill(p)}
           </div>
-          <div class="promo-title">${esc(p.Titulo)}</div>
-          ${p.Premio ? `<div class="prize-line">🎁 ${esc(p.Premio)}</div>` : ''}
+          <div class="prize-line" style="margin-top:11px;font-size:14px;">🎁 ${esc(reward.main)}</div>
+          ${reward.extra ? `<div class="promo-title" style="margin-top:2px;font-weight:500;color:var(--muted);font-size:12px;">${esc(reward.extra)}</div>` : ''}
           ${progBlock}
           ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
           ${btns.length ? `<div class="actions">${btns.join('')}</div>` : ''}
