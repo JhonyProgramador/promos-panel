@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Promos Bancarias</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c2e;
+      --surface-2: #1b273d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 86px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 520px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .live-dot.syncing {
+      background: var(--accent);
+      animation: pulse 0.9s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+    .icon-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); background: var(--surface-2); }
+    .icon-btn.spin { animation: spin 0.9s linear infinite; pointer-events: none; opacity: 0.7; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* KPI Row */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi .val {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: #ffffff;
+    }
+    .kpi .val.green { color: var(--green); }
+    .kpi .val.accent { color: var(--accent); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 5px;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .logo-fallback { color: #0f172a; font-weight: 800; font-size: 14px; }
+    .card-head { flex: 1; min-width: 0; }
+    .bank-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-ok { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .pill-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .pill-urgent { background: rgba(251, 113, 133, 0.16); color: var(--red); }
+    .pill-info { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+
+    .promo-title {
+      margin: 11px 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .prize-line {
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    /* Progress bar */
+    .prog-wrap { margin: 8px 0 6px; }
+    .prog-track {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+    .prog-fill.done { background: linear-gradient(90deg, #10b981, #34d399); }
+    .prog-nums {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .prog-nums .left { color: #ffffff; font-weight: 600; }
+    .prog-nums .right { color: var(--muted); }
+    .prog-nums .right strong { color: var(--accent); }
+
+    .alert-box {
+      margin: 8px 0;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(251, 191, 36, 0.10);
+      border: 1px dashed rgba(251, 191, 36, 0.40);
+      color: #fde68a;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .chip {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .chip.warn { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      flex: 1;
+      min-width: 84px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn-green {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--green);
+    }
+    .btn-danger {
+      flex: 0 0 auto;
+      min-width: 40px;
+      background: rgba(251, 113, 133, 0.10);
+      border-color: rgba(251, 113, 133, 0.25);
+      color: var(--red);
+    }
+
+    /* Consumos List */
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 8px;
+    }
+    .tx-logo {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 9px;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tx-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-merch {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-meta { font-size: 11px; color: var(--muted); }
+    .tx-amt { font-size: 14px; font-weight: 700; color: #ffffff; white-space: nowrap; }
+
+    /* Skeleton */
+    .skel {
+      height: 132px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, var(--surface) 25%, #1d2940 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .empty {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    /* Bottom Sheet Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      background: #131c2e;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.45);
+    }
+    .sheet h3 { margin: 0 0 4px; font-size: 16px; }
+    .sheet p { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .quick-chips { display: flex; gap: 8px; margin-bottom: 10px; }
+    .qchip {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .input-num {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #0b1120;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .sheet-btns { display: flex; gap: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-group">
+        <h1>Promos Bancarias</h1>
+        <div class="sub-row">
+          <span class="live-dot syncing" id="liveDot"></span>
+          <span id="subDate">Cargando...</span>
+        </div>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btnAI" title="Leer imágenes con Gemini IA" onclick="runAI()">🤖</button>
+        <button class="icon-btn" id="btnSync" title="Actualizar desde Gmail" onclick="runSync()">🔄</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">En curso</div>
+        <div class="val accent" id="kpiActivas">-</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Cumplidas</div>
+        <div class="val green" id="kpiCumplidas">-</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Por gastar</div>
+        <div class="val" id="kpiFalta">-</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="curso" onclick="setTab('curso')">En curso</button>
+      <button class="tab" data-tab="nuevas" onclick="setTab('nuevas')">Nuevas</button>
+      <button class="tab" data-tab="cumplidas" onclick="setTab('cumplidas')">Cumplidas</button>
+      <button class="tab" data-tab="consumos" onclick="setTab('consumos')">Consumos</button>
+    </div>
+
+    <div id="content">
+      <div class="skel"></div>
+      <div class="skel"></div>
+    </div>
+    <a class="footer-link" id="sheetLink" href="#" target="_blank" style="display:none">Abrir respaldo en Google Sheets ↗</a>
+  </div>
+
+  <!-- Modal numerico (Sumar consumo / Fijar meta) -->
+  <div class="backdrop" id="modalBackdrop" onclick="closeModal()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">Editar monto</h3>
+      <p id="modalDesc"></p>
+      <div class="quick-chips" id="quickChips"></div>
+      <input class="input-num" id="modalInput" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+      <div class="sheet-btns">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmModal()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CACHE_KEY = 'promos_bancarias_cache_v2';
+    const CRED_KEY = 'promos_bancarias_cred_v2';
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try { tg.setHeaderColor('#0b1120'); tg.setBackgroundColor('#0b1120'); } catch (e) {}
+    }
+
+    // Lee credenciales desde #api=...&k=... (el hash nunca se envia a GitHub)
+    function loadCreds() {
+      const hash = (window.location.hash || '').replace(/^#/, '');
+      const params = new URLSearchParams(hash || window.location.search);
+      const api = params.get('api');
+      const k = params.get('k');
+      if (api && k) {
+        const creds = { api, k };
+        try { localStorage.setItem(CRED_KEY, JSON.stringify(creds)); } catch (e) {}
+        return creds;
+      }
+      try {
+        const saved = localStorage.getItem(CRED_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return null;
+    }
+
+    const CREDS = loadCreds();
+    let STATE = null;
+    let CURRENT_TAB = 'curso';
+    let MODAL_CTX = null;
+
+    function haptic(type) {
+      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light'); } catch (e) {}
+    }
+
+    function setSyncStatus(syncing, text) {
+      const dot = document.getElementById('liveDot');
+      dot.classList.toggle('syncing', !!syncing);
+      document.getElementById('subDate').textContent = text;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function fmtSoles(n) {
+      const v = Number(n) || 0;
+      return 'S/ ' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function fmtSolesShort(n) {
+      const v = Math.round(Number(n) || 0);
+      return 'S/ ' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function logoHtml(logoUrl, banco, small) {
+      const cls = small ? 'tx-logo' : 'logo-box';
+      const ini = esc(String(banco || 'B').slice(0, 2).toUpperCase());
+      if (logoUrl) {
+        return `<div class="${cls}"><img src="${esc(logoUrl)}" alt="${esc(banco)}" onerror="this.outerHTML='<span class=logo-fallback>${ini}</span>'" /></div>`;
+      }
+      return `<div class="${cls}"><span class="logo-fallback">${ini}</span></div>`;
+    }
+
+    function diasPill(p) {
+      if (p.Estado === 'Meta Cumplida') return '<span class="pill pill-ok">Cumplida ✓</span>';
+      const d = p.Dias_Restantes;
+      if (d === null || d === undefined || d === '') return '';
+      if (d < 0) return '<span class="pill pill-urgent">Vencida</span>';
+      if (d === 0) return '<span class="pill pill-urgent">Vence hoy</span>';
+      if (d === 1) return '<span class="pill pill-urgent">Mañana</span>';
+      if (d <= 4) return `<span class="pill pill-warn">${d} días</span>`;
+      return `<span class="pill pill-info">${d} días</span>`;
+    }
+
+    function saveCache(data) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    async function apiCall(paramsObj) {
+      if (!CREDS || !CREDS.api || !CREDS.k) {
+        throw new Error('Abre este panel desde el botón Panel de tu bot de Telegram.');
+      }
+      const q = new URLSearchParams(Object.assign({ mode: 'api', k: CREDS.k }, paramsObj || {}));
+      const resp = await fetch(CREDS.api + '?' + q.toString(), { method: 'GET', redirect: 'follow' });
+      const data = await resp.json();
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) || 'Error del servidor');
+      }
+      return data;
+    }
+
+    function setTab(tab) {
+      haptic('light');
+      CURRENT_TAB = tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+    }
+
+    function render() {
+      if (!STATE) return;
+      const promos = STATE.promos || [];
+      const enCurso = promos.filter(p => p.Estado === 'En Curso').sort((a, b) => (a.Dias_Restantes ?? 999) - (b.Dias_Restantes ?? 999));
+      const nuevas = promos.filter(p => p.Estado === 'Nueva').sort((a, b) => (a.Dias_Restantes ?? 999) - (b.Dias_Restantes ?? 999));
+      const cumplidas = promos.filter(p => p.Estado === 'Meta Cumplida');
+
+      const faltaTotal = enCurso.reduce((acc, p) => acc + (p.Meta_Monto > 0 ? p.Falta : 0), 0);
+
+      document.getElementById('kpiActivas').textContent = enCurso.length;
+      document.getElementById('kpiCumplidas').textContent = cumplidas.length;
+      document.getElementById('kpiFalta').textContent = fmtSolesShort(faltaTotal);
+
+      if (STATE.sheetUrl) {
+        const sl = document.getElementById('sheetLink');
+        sl.href = STATE.sheetUrl;
+        sl.style.display = 'block';
+      }
+
+      const container = document.getElementById('content');
+
+      if (CURRENT_TAB === 'consumos') {
+        const txs = STATE.consumos || [];
+        if (!txs.length) {
+          container.innerHTML = '<div class="empty">Aún no hay consumos bancarios registrados.</div>';
+          return;
+        }
+        container.innerHTML = txs.map(t => `
+          <div class="tx-item">
+            ${logoHtml(t.Logo, t.Banco, true)}
+            <div class="tx-info">
+              <div class="tx-merch">${esc(t.Comercio)}</div>
+              <div class="tx-meta">${esc(t.Banco)} · ${esc(t.Tipo_Tarjeta)} · ${esc(t.Fecha_Corta)}</div>
+            </div>
+            <div class="tx-amt">${fmtSoles(t.Monto_PEN)}</div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      let lista = enCurso;
+      let vacio = 'No tienes promos en curso ahora mismo.';
+      if (CURRENT_TAB === 'nuevas') {
+        lista = nuevas;
+        vacio = 'No hay promos nuevas pendientes de revisar.';
+      } else if (CURRENT_TAB === 'cumplidas') {
+        lista = cumplidas;
+        vacio = 'Aún no hay metas cumplidas registradas.';
+      }
+
+      if (!lista.length) {
+        container.innerHTML = `<div class="empty">${vacio}</div>`;
+        return;
+      }
+
+      container.innerHTML = lista.map(p => renderCard(p)).join('');
+    }
+
+    function renderCard(p) {
+      const tieneMeta = p.Meta_Monto > 0;
+      const pct = Math.max(0, Math.min(100, p.Pct || 0));
+      const esCumplida = p.Estado === 'Meta Cumplida';
+
+      let progBlock = '';
+      if (tieneMeta) {
+        progBlock = `
+          <div class="prog-wrap">
+            <div class="prog-track">
+              <div class="prog-fill ${pct >= 100 || esCumplida ? 'done' : ''}" style="width:${pct}%"></div>
+            </div>
+            <div class="prog-nums">
+              <span class="left">${fmtSoles(p.Total_Avance)} <span style="color:var(--muted);font-weight:400">/ ${fmtSoles(p.Meta_Monto)}</span></span>
+              <span class="right">${pct >= 100 ? '<strong>¡Meta alcanzada!</strong>' : `Faltan <strong>${fmtSoles(p.Falta)}</strong>`}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        progBlock = `
+          <div class="alert-box">
+            <span>⚠️ Meta pendiente · Consumos: <b>${fmtSoles(p.Total_Avance)}</b></span>
+            <button class="btn" style="flex:0 0 auto;min-width:auto;padding:5px 9px;" onclick="openModal('fijar_meta','${esc(p.ID)}','${esc(p.Banco)}')">Fijar meta</button>
+          </div>
+        `;
+      }
+
+      const chips = [];
+      if (p.Fecha_Fin_Corta) chips.push(`<span class="chip">Vence ${esc(p.Fecha_Fin_Corta)}</span>`);
+      if (p.Consumo_Minimo > 0) chips.push(`<span class="chip">Mín. ${fmtSoles(p.Consumo_Minimo)}/compra</span>`);
+      if (p.Requiere_Inscripcion === 'SI') {
+        chips.push(p.Inscrito === 'SI'
+          ? '<span class="chip">Inscrito ✓</span>'
+          : '<span class="chip warn">Inscripción pendiente</span>');
+      }
+      if (p.Condiciones_Clave && p.Condiciones_Clave.indexOf('GEMINI_API_KEY') === -1) {
+        chips.push(`<span class="chip">${esc(p.Condiciones_Clave)}</span>`);
+      }
+
+      const btns = [];
+      if (p.Estado === 'Nueva') {
+        btns.push(`<button class="btn btn-primary" onclick="doAction('${esc(p.ID)}','curso')">Seguir promo</button>`);
+      }
+      if (p.Estado === 'En Curso') {
+        btns.push(`<button class="btn" onclick="openModal('sumar','${esc(p.ID)}','${esc(p.Banco)}')">+ Gasto</button>`);
+        if (tieneMeta) {
+          btns.push(`<button class="btn" onclick="openModal('fijar_meta','${esc(p.ID)}','${esc(p.Banco)}')">Meta</button>`);
+        }
+        if (p.Requiere_Inscripcion === 'SI' && p.Inscrito !== 'SI') {
+          btns.push(`<button class="btn btn-primary" onclick="doAction('${esc(p.ID)}','insc')">Ya me inscribí</button>`);
+        }
+        btns.push(`<button class="btn btn-green" onclick="doAction('${esc(p.ID)}','meta_cumplida')">Cumplida ✓</button>`);
+      }
+      if (p.Link_Inscripcion && /^https?:\/\//i.test(p.Link_Inscripcion) && p.Inscrito !== 'SI' && !esCumplida) {
+        btns.push(`<a class="btn" href="${esc(p.Link_Inscripcion)}" target="_blank">Inscribirme ↗</a>`);
+      }
+      if (!esCumplida) {
+        btns.push(`<button class="btn btn-danger" title="Descartar" onclick="doAction('${esc(p.ID)}','descartar')">✕</button>`);
+      }
+
+      return `
+        <div class="card">
+          <div class="card-top">
+            ${logoHtml(p.Logo, p.Banco, false)}
+            <div class="card-head">
+              <div class="bank-name">${esc(p.Banco)}</div>
+              <div class="card-sub">${esc(p.Tarjeta)} · ${esc(p.ID)}</div>
+            </div>
+            ${diasPill(p)}
+          </div>
+          <div class="promo-title">${esc(p.Titulo)}</div>
+          ${p.Premio ? `<div class="prize-line">🎁 ${esc(p.Premio)}</div>` : ''}
+          ${progBlock}
+          ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
+          ${btns.length ? `<div class="actions">${btns.join('')}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function openModal(accion, promoId, banco) {
+      haptic('light');
+      MODAL_CTX = { accion, promoId };
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+      const chips = document.getElementById('quickChips');
+      const inp = document.getElementById('modalInput');
+      inp.value = '';
+
+      if (accion === 'sumar') {
+        title.textContent = 'Sumar gasto manual · ' + banco;
+        desc.textContent = 'Útil para compras presenciales (POS) de las que el banco no envió correo.';
+        chips.innerHTML = [20, 50, 100, 200].map(v => `<button class="qchip" onclick="setVal(${v})">+ S/ ${v}</button>`).join('');
+      } else {
+        title.textContent = 'Fijar meta en soles · ' + banco;
+        desc.textContent = 'Ingresa el monto total de consumo que pide esta promo.';
+        chips.innerHTML = [300, 500, 1000, 1500].map(v => `<button class="qchip" onclick="setVal(${v})">S/ ${v}</button>`).join('');
+      }
+
+      document.getElementById('modalBackdrop').classList.add('open');
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    function setVal(v) {
+      haptic('light');
+      document.getElementById('modalInput').value = v;
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      MODAL_CTX = null;
+    }
+
+    function confirmModal() {
+      if (!MODAL_CTX) return;
+      const val = document.getElementById('modalInput').value;
+      if (!val || Number(val) <= 0) {
+        showToast('Ingresa un monto mayor a 0');
+        return;
+      }
+      const ctx = MODAL_CTX;
+      closeModal();
+      doAction(ctx.promoId, ctx.accion, val);
+    }
+
+    // Actualizacion optimista inmediata en pantalla mientras guarda en Apps Script
+    function applyOptimistic(promoId, accion, valor) {
+      if (!STATE || !STATE.promos) return;
+      const p = STATE.promos.find(x => x.ID === promoId);
+      if (!p) return;
+      if (accion === 'curso') p.Estado = 'En Curso';
+      else if (accion === 'insc') { p.Inscrito = 'SI'; if (p.Estado === 'Nueva') p.Estado = 'En Curso'; }
+      else if (accion === 'meta_cumplida') p.Estado = 'Meta Cumplida';
+      else if (accion === 'descartar') p.Estado = 'Descartada';
+      else if (accion === 'sumar') {
+        const m = Number(valor) || 0;
+        p.Total_Avance = Math.round((p.Total_Avance + m) * 100) / 100;
+        if (p.Meta_Monto > 0) {
+          p.Falta = Math.max(0, Math.round((p.Meta_Monto - p.Total_Avance) * 100) / 100);
+          p.Pct = Math.min(100, Math.round((p.Total_Avance / p.Meta_Monto) * 100));
+        }
+      } else if (accion === 'fijar_meta') {
+        p.Meta_Monto = Number(valor) || 0;
+        p.Falta = Math.max(0, Math.round((p.Meta_Monto - p.Total_Avance) * 100) / 100);
+        p.Pct = p.Meta_Monto > 0 ? Math.min(100, Math.round((p.Total_Avance / p.Meta_Monto) * 100)) : 0;
+      }
+      render();
+    }
+
+    async function doAction(promoId, accion, valor) {
+      haptic('medium');
+      applyOptimistic(promoId, accion, valor);
+      setSyncStatus(true, 'Guardando...');
+      try {
+        const res = await apiCall({ action: 'act', id: promoId, op: accion, val: valor || '' });
+        STATE = res;
+        saveCache(res);
+        render();
+        setSyncStatus(false, 'Actualizado · ' + (res.hoy || 'hoy'));
+        showToast('Guardado ✓');
+      } catch (err) {
+        setSyncStatus(false, 'Error al guardar');
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    async function runSync() {
+      haptic('light');
+      const btn = document.getElementById('btnSync');
+      btn.classList.add('spin');
+      setSyncStatus(true, 'Leyendo Gmail...');
+      try {
+        const res = await apiCall({ action: 'sync' });
+        STATE = res;
+        saveCache(res);
+        render();
+        setSyncStatus(false, 'Actualizado · ' + (res.hoy || 'hoy'));
+        showToast(res.mensaje || 'Gmail sincronizado ✓');
+      } catch (err) {
+        setSyncStatus(false, 'Error al sincronizar');
+        showToast('Error: ' + err.message);
+      } finally {
+        btn.classList.remove('spin');
+      }
+    }
+
+    async function runAI() {
+      haptic('light');
+      const btn = document.getElementById('btnAI');
+      btn.classList.add('spin');
+      setSyncStatus(true, 'Analizando con Gemini IA...');
+      try {
+        const res = await apiCall({ action: 'ai' });
+        STATE = res;
+        saveCache(res);
+        render();
+        setSyncStatus(false, 'Actualizado · ' + (res.hoy || 'hoy'));
+        showToast(res.mensaje || 'Listo ✓');
+      } catch (err) {
+        setSyncStatus(false, 'Error con IA');
+        showToast('Error: ' + err.message);
+      } finally {
+        btn.classList.remove('spin');
+      }
+    }
+
+    async function init() {
+      if (!CREDS) {
+        setSyncStatus(false, 'Sin vincular');
+        document.getElementById('content').innerHTML =
+          '<div class="empty">Abre este panel desde el botón <b>Panel</b> dentro de tu bot de Telegram.</div>';
+        return;
+      }
+
+      // 1) Pintado instantaneo desde cache local (< 50ms)
+      const cached = loadCache();
+      if (cached) {
+        STATE = cached;
+        render();
+        setSyncStatus(true, 'Actualizando...');
+      } else {
+        setSyncStatus(true, 'Cargando datos...');
+      }
+
+      // 2) Refresco en segundo plano desde Google Apps Script
+      try {
+        const fresh = await apiCall({ action: 'state' });
+        STATE = fresh;
+        saveCache(fresh);
+        render();
+        setSyncStatus(false, 'Actualizado · ' + (fresh.hoy || 'hoy'));
+      } catch (err) {
+        setSyncStatus(false, cached ? 'Mostrando caché' : 'Error de conexión');
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
